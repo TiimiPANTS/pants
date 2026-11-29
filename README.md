@@ -28,7 +28,7 @@
 
 ⭐ **API-dokumentaatio:** [Swagger UI](https://pants-backend.2.rahtiapp.fi/swagger-ui/index.html)
 
-Alkuperäinen projektisuunnitelma ja muu dokumentaatio löytyy [docs-kansiosta](docs/). Kaikki 25 käyttäjätarinaa ja kehityskohteet löytyvät [backlogilta](https://github.com/orgs/TiimiPANTS/projects/1).
+Alkuperäinen projektisuunnitelma ja muu dokumentaatio löytyy [docs-kansiosta](docs/). Kaikki 25 käyttäjätarinaa löytyvät [backlogilta](https://github.com/orgs/TiimiPANTS/projects/1) ja kehityskohteet [GitHubin Issues näkymästä](https://github.com/TiimiPANTS/pants/issues/views/MDQ6VmlldzM0NzQy).
 
 Projektin koodaukseen ja dokumentointiin on pääosin käytetty GitHub Copilotin ilmaista opiskelijalisenssiä. Osalla ryhmän jäsenistä oli käytössä Claude Pro- tai Codex Plus -tilaus (noin 22 €/kk). Lisäksi hyödynsimme Googlen Stitchiä käyttöliittymän suunnitteluun ja ElevenLabsia videon selostukseen. Selostuksen tekstin kirjoitimme itse.
 
@@ -36,7 +36,9 @@ Projektin koodaukseen ja dokumentointiin on pääosin käytetty GitHub Copilotin
 
 ❤️ **Kokeile sovellusta tietokoneella tai puhelimella:** https://pants-frontend.onrender.com
 
-(YOUTUBE VIDEOLINKKI DEVISSÄ)
+🎬 **Demovideo:**
+
+[![Le Pants -demovideo YouTubessa](https://img.youtube.com/vi/jrGxCYp0uvg/maxresdefault.jpg)](https://youtu.be/jrGxCYp0uvg)
 
 ---
 

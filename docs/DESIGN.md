@@ -6,6 +6,8 @@ Read this before changing any UI. It describes what the app **actually ships**. 
 
 History: first drafts were made in Stitch ([v1](https://stitch.withgoogle.com/projects/16575207833716961824), [v2](https://stitch.withgoogle.com/projects/427455009647000198)), then refined with Claude.
 
+Pictures are from [Unsplash](https://unsplash.com) and are used under the [Unsplash License](https://unsplash.com/license).
+
 ---
 
 ## 1. Where things live

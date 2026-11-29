@@ -2,46 +2,16 @@
 
 ```mermaid
 flowchart LR
-    customer(["Customer"])
-    staff(["Staff<br/>(ADMIN / OWNER / EMPLOYEE)"])
+    users(["👤 Customers<br/>and staff"])
+    frontend["🖥️ Website<br/>React · Render"]
+    backend["⚙️ Backend API<br/>Spring Boot · Rahti<br/><i>login check + logic</i>"]
+    db[("🗄️ Database<br/>PostgreSQL · Pukki")]
+    mail["✉️ Email<br/>Mailtrap"]
 
-    subgraph render["Render"]
-        subgraph frontend["Frontend: React 19 + TypeScript (Vite)"]
-            pages["Pages<br/>Home, Reservation, Confirmation,<br/>Cancel, Login, Owner Dashboard,<br/>Analytics, User Management"]
-            hooks["Hooks<br/>useAuth, useReservation"]
-            api["services/api.ts<br/>global fetch wrapper,<br/>adds JWT from sessionStorage"]
-            pages --> hooks
-            pages --> api
-            hooks --> api
-        end
-    end
-
-    subgraph rahti["Rahti (Docker, Java 21)"]
-        subgraph backend["Backend: Spring Boot 4"]
-            security["Spring Security<br/>JWT resource server (stateless),<br/>CORS, role-based access<br/>(CSRF disabled)"]
-            controllers["REST controllers /api/*<br/>auth, reservations, customers,<br/>tables, tablelists, receipts, users"]
-            services["Services<br/>Reservation, Cancel, Table,<br/>Receipt, Email, Jwt, UserDetails"]
-            repos["Spring Data JPA repositories"]
-            swagger["Swagger UI / OpenAPI"]
-            security --> controllers --> services --> repos
-            controllers -- "direct (customers, tables,<br/>tablelists, receipts, users)" --> repos
-        end
-    end
-
-    subgraph pukki["Pukki"]
-        db[("PostgreSQL")]
-    end
-
-    h2[("H2 in-memory<br/>(local dev and tests)")]
-    mail["Mailtrap SMTP"]
-
-    customer --> pages
-    staff --> pages
-    api -- "HTTPS JSON<br/>Authorization: Bearer JWT" --> security
-    repos -- "JDBC (rahti profile)" --> db
-    repos -. "default / local profile" .-> h2
-    services -- "confirmation, edit and<br/>cancellation emails" --> mail
-    controllers -.- swagger
+    users -- "book / manage" --> frontend
+    frontend -- "REST + JWT" --> backend
+    backend -- "save / read" --> db
+    backend -- "booking emails" --> mail
 
     classDef actor fill:#fde68a,stroke:#b45309,color:#1f2937
     classDef fe fill:#bae6fd,stroke:#0369a1,color:#0c4a6e
@@ -49,28 +19,105 @@ flowchart LR
     classDef data fill:#ddd6fe,stroke:#6d28d9,color:#2e1065
     classDef ext fill:#fecaca,stroke:#b91c1c,color:#7f1d1d
 
-    class customer,staff actor
-    class pages,hooks,api fe
-    class security,controllers,services,repos,swagger be
-    class db,h2 data
+    class users actor
+    class frontend fe
+    class backend be
+    class db data
     class mail ext
-
-    style render fill:#f0f9ff,stroke:#0369a1,color:#0c4a6e
-    style frontend fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
-    style rahti fill:#f0fdf4,stroke:#15803d,color:#14532d
-    style backend fill:#dcfce7,stroke:#16a34a,color:#14532d
-    style pukki fill:#f5f3ff,stroke:#6d28d9,color:#2e1065
 
     linkStyle default stroke:#64748b,stroke-width:2px
 ```
 
-| Layer | Technology | Deployed to |
-|---|---|---|
-| Frontend | React 19, TypeScript, Vite, Tailwind | Render |
-| Backend | Java 21, Spring Boot 4, Spring Security (JWT), Spring Data JPA | Rahti (Docker image from `Dockerfile`) |
-| Database | PostgreSQL (H2 in memory for local development and tests) | Pukki |
-| Email | Spring Mail over SMTP | Mailtrap |
-| CI | GitHub Actions: JUnit/Mockito backend tests, Playwright frontend tests | GitHub |
+```mermaid
+flowchart LR
+    users(["👤 Asiakkaat<br/>ja henkilökunta"])
+    frontend["🖥️ Verkkosivu<br/>React · Render"]
+    backend["⚙️ Backend-rajapinta<br/>Spring Boot · Rahti<br/><i>kirjautuminen + logiikka</i>"]
+    db[("🗄️ Tietokanta<br/>PostgreSQL · Pukki")]
+    mail["✉️ Sähköposti<br/>Mailtrap"]
+
+    users -- "varaa / hallinnoi" --> frontend
+    frontend -- "REST + JWT" --> backend
+    backend -- "tallentaa / lukee" --> db
+    backend -- "varausviestit" --> mail
+
+    classDef actor fill:#fde68a,stroke:#b45309,color:#1f2937
+    classDef fe fill:#bae6fd,stroke:#0369a1,color:#0c4a6e
+    classDef be fill:#bbf7d0,stroke:#15803d,color:#14532d
+    classDef data fill:#ddd6fe,stroke:#6d28d9,color:#2e1065
+    classDef ext fill:#fecaca,stroke:#b91c1c,color:#7f1d1d
+
+    class users actor
+    class frontend fe
+    class backend be
+    class db data
+    class mail ext
+
+    linkStyle default stroke:#64748b,stroke-width:2px
+```
+
+```mermaid
+flowchart LR
+    customer(["👤 Customer<br/>books, edits, cancels"])
+    staff(["👤 Staff<br/>ADMIN / OWNER / EMPLOYEE<br/>logs in, manages"])
+
+    subgraph render["☁️ Render · React 19 + TypeScript"]
+        direction TB
+        pages["Pages<br/>Home, Reservation, Confirmation, Cancel,<br/>Login, Owner Dashboard, Analytics,<br/>User Management, Add User, Edit User"]
+        apis["API modules<br/>reservationApi.ts, accountApi.ts<br/>hooks: useAuth, useReservation"]
+        interceptor["api.ts · wraps all fetch calls<br/>saves JWT on login, adds it to<br/>protected backend requests"]
+        pages --> apis --> interceptor
+        pages -- "some pages<br/>call fetch directly" --> interceptor
+    end
+
+    subgraph rahti["☁️ Rahti · Spring Boot 4 (Docker, Java 21)"]
+        direction TB
+        security["Spring Security<br/>validates JWT, checks role,<br/>CORS, stateless"]
+        controllers["REST controllers /api/*<br/>auth, reservations, customers,<br/>tables, tablelists, receipts, users"]
+        services["Services<br/>Reservation, Cancel, Table,<br/>Receipt, Email, Jwt, UserDetails"]
+        repos["Spring Data JPA repositories"]
+        swagger["Swagger UI · OpenAPI docs"]
+        security -- "allowed requests" --> controllers
+        controllers -- "business logic" --> services
+        services --> repos
+        controllers -. "simple CRUD" .-> repos
+        swagger -.- controllers
+    end
+
+    subgraph pukki["☁️ Pukki"]
+        db[("PostgreSQL")]
+    end
+
+    mail["✉️ Mailtrap SMTP<br/>confirmation, edit,<br/>cancel emails"]
+    h2[("H2 in-memory<br/>local dev + tests")]
+
+    customer --> render
+    staff --> render
+    render -- "HTTPS JSON<br/>Bearer JWT" --> rahti
+    rahti -- "JDBC<br/>(rahti profile)" --> pukki
+    rahti -. "default / local<br/>profile" .-> h2
+    rahti -- "SMTP" --> mail
+
+    classDef actor fill:#fde68a,stroke:#b45309,color:#1f2937
+    classDef fe fill:#bae6fd,stroke:#0369a1,color:#0c4a6e
+    classDef be fill:#bbf7d0,stroke:#15803d,color:#14532d
+    classDef data fill:#ddd6fe,stroke:#6d28d9,color:#2e1065
+    classDef ext fill:#fecaca,stroke:#b91c1c,color:#7f1d1d
+    classDef dev fill:#f1f5f9,stroke:#94a3b8,color:#334155,stroke-dasharray:4 3
+
+    class customer,staff actor
+    class pages,apis,interceptor fe
+    class security,controllers,services,repos,swagger be
+    class db data
+    class mail ext
+    class h2 dev
+
+    style render fill:#f0f9ff,stroke:#0369a1,color:#0c4a6e
+    style rahti fill:#f0fdf4,stroke:#15803d,color:#14532d
+    style pukki fill:#f5f3ff,stroke:#6d28d9,color:#2e1065
+
+    linkStyle default stroke:#64748b,stroke-width:2px
+```
 
 # Data Dictionary
 ![ERD](ERD.png)
